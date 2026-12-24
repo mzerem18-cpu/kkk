@@ -1,0 +1,15 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  dylib:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o AlertAshte-modern.zip
+          xcrun -sdk iphoneos clang -dynamiclib -fobjc-arc -arch arm64 -arch arm64e -miphoneos-version-min=14.0 -framework Foundation -framework UIKit -framework QuartzCore -install_name /Library/MobileSubstrate/DynamicLibraries/alertnova.dylib AlertAshte.m -o AlertAshte.dylib
+          codesign -f -s - AlertAshte.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlertAshte
+          path: AlertAshte.dylib
